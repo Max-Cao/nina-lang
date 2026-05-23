@@ -1,0 +1,86 @@
+syntax = expr
+
+expr = logical_or
+
+token_or = "or"
+logical_or = logical_and (token_or logical_and)*
+
+token_and = "and"
+logical_and = compare_equal (token_and compare_equal)*
+
+token_equal = "=="
+token_not_equal = "!="
+compare_equal = compare_comparison ( (token_equal | token_not_equal) compare_comparison )*
+
+token_less = "<"
+token_less_equal = "<="
+token_greater = ">"
+token_greater_equal = ">="
+compare_comparison = arith_add ( (token_less | token_less_equal | token_greater | token_greater_equal) arith_add )*
+
+token_add = "+"
+token_subtract = "-"
+arith_add = arith_mult ( (token_add | token_subtract) arith_mult )
+
+token_multiply = "*"
+token_power = "**"
+token_divide = "/"
+token_modulo = "%"
+arith_mult = arith_unary ( (token_multiply | token_divide | token_modulo | token_power) arith_unary )
+
+token_not = "not"
+token_neg = "-"
+token_pos = "+"
+arith_unary = (token_not | token_neg | token_pos)* atomic
+
+literal_number = ...
+
+literal_string = ...
+
+identifier = ...
+
+token_integer = "integer"
+type_integer = token_integer
+
+token_string = "string"
+type_string = token_string
+
+token_forall = "forall"
+token_thin_arrow = "->"
+type_forall = token_forall identifier token_thin_arrow type 
+
+type_func = type token_thin_arrow type
+
+token_sum = "or"
+type_sum = type (token_sum type)+
+
+token_product = "and"
+type_product = type (token_product type)+
+
+type = type_integer | type_string | type_forall | type_func | type_sum | type_product
+
+token_left_paren = "("
+token_right_paren = ")"
+token_comma = ","
+call = expr (token_left_paren (expr (token_comma expr)*)? token_right_paren)*
+
+token_as = "as"
+cast = expr (token_as type)*
+
+token_let = "let"
+token_in = "in"
+token_assign = "="
+let = token_let identifier (token_left_paren type token_right_paren)? token_assign expr token_in expr
+
+token_bold_arrow = "=>"
+func = identifier (token_left_paren type token_right_paren)* token_bold_arrow expr
+
+token_left_brace = "{"
+token_right_brace = "}"
+many = token_left_brace (expr (token_comma expr)*)? token_right_brace
+
+tuple = token_left_paren expr token_comma expr (token_comma expr)* token_right_paren
+
+unit = token_left_paren token_right_paren
+
+atomic = literal_number | literal_string | identifier | token_left_paren expr token_right_paren | call | cast | let | func | many | tuple | unit | type
